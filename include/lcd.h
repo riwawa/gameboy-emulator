@@ -20,7 +20,6 @@ typedef struct {
 
 typedef enum { MODE_HBLANK = 0, MODE_VBLANK = 1, MODE_OAM = 2, MODE_DRAW = 3 } ppu_mode;
 
-// Bits do LCDC (FF40)
 #define LCDC_LCD_ON(l)      ((l)->lcdc & 0x80)
 #define LCDC_WIN_MAP(l)     ((l)->lcdc & 0x40)  // 0=9800, 1=9C00
 #define LCDC_WIN_ON(l)      ((l)->lcdc & 0x20)

@@ -35,11 +35,10 @@ static struct {
 
     uint16_t lfsr;
 
-    // saída
     uint32_t sample_acc;
     int32_t  acc_l, acc_r;
     int      acc_n;
-    float    cap_l, cap_r;          // capacitores do filtro passa-alta
+    float    cap_l, cap_r;         
     int16_t  out[OUT_BUF_FRAMES * 2];
     int      out_n;
 } apu;
@@ -67,7 +66,7 @@ static bool dac_on(int i) {
     }
 }
 
-static int noise_period(void) {                 // em ciclos-M
+static int noise_period(void) {           
     uint8_t nr43 = NR(0xFF22);
     int r = nr43 & 7, s = nr43 >> 4;
     return (r ? r * 4 : 2) << s;
@@ -287,8 +286,6 @@ void apu_tick(void) {
         emit_sample();
     }
 }
-
-// ---- Liga / desliga -------------------------------------------------------
 static void power_off(void) {
     uint16_t keep[4] = { apu.ch[0].length, apu.ch[1].length, apu.ch[2].length, apu.ch[3].length };
     memset(apu.reg, 0, sizeof apu.reg);

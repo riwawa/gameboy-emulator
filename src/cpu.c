@@ -1,6 +1,6 @@
 #include "cpu_internal.h"
 
-#include <stdio.h>
+#include "gblog.h"
 #include <string.h>
 #include "emu.h"
 
@@ -87,7 +87,7 @@ bool cpu_step(void) {
     uint16_t pc = ctx.regs.pc;
 
     if (!cpu_fetch_instruction(&ctx)) {
-        fprintf(stderr,
+        GB_LOG(
                 "Unknown opcode: %02X at %04X\n",
                 ctx.current_opcode, pc);
         return false;

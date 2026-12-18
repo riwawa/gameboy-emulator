@@ -1,4 +1,3 @@
-
 #ifndef CPU_INTERNAL_H
 #define CPU_INTERNAL_H
 

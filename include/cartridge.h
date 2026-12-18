@@ -26,7 +26,6 @@ typedef struct {
 
 typedef struct {
     const uint8_t *rom;   
-    bool owns_rom;        
     size_t rom_size;
     uint32_t rom_banks;  
     CartridgeHeader header;
@@ -55,7 +54,6 @@ typedef struct {
 } Cartridge;
 
 bool cartridge_init(Cartridge *cart, const uint8_t *rom, size_t size);   
-bool cartridge_load(Cartridge *cart, const char *path);                
 uint8_t cartridge_read(const Cartridge *cart, uint16_t address);
 void cartridge_free(Cartridge *cart);
 void cartridge_write(Cartridge *cart, uint16_t address, uint8_t value);

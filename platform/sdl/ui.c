@@ -20,7 +20,7 @@ bool ui_init(const char *title) {
         fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
         return false;
     }
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");   // pixels nítidos, sem suavizar
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");   
 
     win = SDL_CreateWindow(title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                            XRES * SCALE, YRES * SCALE, SDL_WINDOW_RESIZABLE);
@@ -28,7 +28,7 @@ bool ui_init(const char *title) {
 
     ren = SDL_CreateRenderer(win, -1, 0);
     if (!ren) { fprintf(stderr, "SDL_CreateRenderer: %s\n", SDL_GetError()); return false; }
-    SDL_RenderSetLogicalSize(ren, XRES, YRES);          // escala mantendo a proporção
+    SDL_RenderSetLogicalSize(ren, XRES, YRES);     
 
     tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888,
                             SDL_TEXTUREACCESS_STREAMING, XRES, YRES);
@@ -70,20 +70,19 @@ bool ui_poll(void) {
     return true;
 }
 
-// 70224 pontos por quadro a 4.194.304 Hz = ~16,74 ms por quadro
 void ui_wait_frame(void) {
     static uint64_t next = 0;
     const uint64_t freq = SDL_GetPerformanceFrequency();
     const uint64_t frame_ticks = (uint64_t)((double)freq * 70224.0 / 4194304.0);
     uint64_t now = SDL_GetPerformanceCounter();
 
-    if (next == 0 || now > next + 5 * frame_ticks) next = now;   // evita "correr atrás"
+    if (next == 0 || now > next + 5 * frame_ticks) next = now;  
     next += frame_ticks;
 
     if (now < next) {
         uint64_t ms = (next - now) * 1000 / freq;
-        if (ms > 2) SDL_Delay((uint32_t)(ms - 1));               // dorme a maior parte
-        while (SDL_GetPerformanceCounter() < next) { }           // espera o resto ativamente
+        if (ms > 2) SDL_Delay((uint32_t)(ms - 1));           
+        while (SDL_GetPerformanceCounter() < next) { }        
     }
 }
 

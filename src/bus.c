@@ -6,7 +6,6 @@
 #include "joypad.h"
 #include "hal.h"
 #include <string.h>
-#include <stdio.h>
 /*
 Memory Map:
 https://gbdev.io/pandocs/Memory_Map.html#memory-map

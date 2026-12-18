@@ -1,4 +1,4 @@
-#include <stdio.h>
+#include "gblog.h"
 
 #include "cpu_internal.h"
 #include "emu.h"
@@ -175,7 +175,7 @@ bool cpu_fetch_data(cpu_context *cpu) {
             emu_cycles(1);
             return true;
         default:
-            fprintf(stderr, "Addressing mode not implemented: %d\n", cpu->current_instruction->mode);
+            GB_LOG( "Addressing mode not implemented: %d\n", cpu->current_instruction->mode);
             return false;
     }
 }

@@ -1,7 +1,6 @@
 #include "cpu_internal.h"
 #include "emu.h"
-#include <stdlib.h>
-#include <stdio.h>
+#include "gblog.h"
 
 // executar operações
 
@@ -924,7 +923,7 @@ bool cpu_execute(cpu_context *cpu) {
         case IN_STOP:
             return proc_stop(cpu);
         default:
-            fprintf(stderr, "Instruction not implemented: %s\n",
+            GB_LOG( "Instruction not implemented: %s\n",
                     inst_name(cpu->current_instruction->type));
             return false;
     }

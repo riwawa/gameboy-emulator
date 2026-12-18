@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include "emu.h"
@@ -48,7 +47,7 @@ bool emu_init(const uint8_t *rom, size_t size) {
 
 bool emu_run_frame(void) {
     uint32_t start = ppu_frames();
-    uint64_t limit = ctx.cycles + 2 * FRAME_CYCLES;   // com o LCD desligado não há quadros: não prende
+    uint64_t limit = ctx.cycles + 2 * FRAME_CYCLES;   
 
     while (ppu_frames() == start && ctx.cycles < limit) {
         if (!cpu_step()) {
@@ -57,7 +56,7 @@ bool emu_run_frame(void) {
         }
         ctx.ticks++;
     }
-    apu_flush();                                      // entrega as amostras do quadro à plataforma
+    apu_flush();
     return true;
 }
 

@@ -1,11 +1,12 @@
-#include <stdio.h>
-#include <stdlib.h>
+#include "gblog.h"
 #include <string.h>
 
 #include "../include/cartridge.h"
 
 #define M_CYCLES_PER_SEC 1048576u   
 #define RTC_SAVE_BYTES   48u      
+#define CART_SAVE_MAX    (32u * 1024u + RTC_SAVE_BYTES)
+static uint8_t save_buf[CART_SAVE_MAX];
 
 static void parse_header(Cartridge *cart){
     const uint8_t *rom=cart->rom;
@@ -60,7 +61,7 @@ bool cartridge_init(Cartridge *cart, const uint8_t *rom, size_t size) {
     for (size_t i = 0; i < sizeof cart_types / sizeof cart_types[0]; i++)
         if (cart_types[i].type == cart->header.type) { ct = &cart_types[i]; break; }
     if (!ct) {
-        fprintf(stderr, "Tipo de cartucho 0x%02X ainda nao suportado\n", cart->header.type);
+        GB_LOG( "Tipo de cartucho 0x%02X ainda nao suportado\n", cart->header.type);
         *cart = (Cartridge){0};
         return false;
     }
@@ -77,41 +78,23 @@ bool cartridge_init(Cartridge *cart, const uint8_t *rom, size_t size) {
     else if (ct->ram && rc < 6) cart->ram_size = ram_kb[rc] * 1024u;
 
     size_t total = cart->ram_size + (ct->rtc ? RTC_SAVE_BYTES : 0);
+    if (total > CART_SAVE_MAX) {
+        GB_LOG("RAM do cartucho grande demais (%zu bytes)\n", total);
+        *cart = (Cartridge){0};
+        return false;
+    }
     if (total) {
-        cart->save = calloc(1, total);
-        if (!cart->save) { *cart = (Cartridge){0}; return false; }
+        memset(save_buf, 0, total);
+        cart->save = save_buf;
         if (cart->ram_size) cart->ram = cart->save;
         if (ct->battery) cart->save_size = total;
     }
     return true;
 }
-
-// Conveniência para o desktop: lê o arquivo para a memória e chama cartridge_init.
-bool cartridge_load(Cartridge *cart, const char *path) {
-    if (!cart || !path) return false;
-
-    FILE *file = fopen(path, "rb");
-    if (!file) return false;
-    if (fseek(file, 0, SEEK_END) != 0) { fclose(file); return false; }
-    long file_size = ftell(file);
-    if (file_size < 0 || fseek(file, 0, SEEK_SET) != 0) { fclose(file); return false; }
-
-    uint8_t *rom = malloc((size_t)file_size);
-    if (!rom) { fclose(file); return false; }
-    size_t n = fread(rom, 1, (size_t)file_size, file);
-    fclose(file);
-    if (n != (size_t)file_size || !cartridge_init(cart, rom, (size_t)file_size)) {
-        free(rom);
-        return false;
-    }
-    cart->owns_rom = true;          // quem carregou do arquivo é quem libera
-    return true;
-}
-
+/*
+*/
 void cartridge_free(Cartridge *cart) {
     if(!cart) return;
-    if (cart->owns_rom) free((void *)cart->rom);
-    free(cart->save);                // 'ram' aponta para dentro dela
     *cart=(Cartridge){0};
 }
 
@@ -322,7 +305,7 @@ size_t cartridge_save_export(Cartridge *cart, uint64_t now) {
 bool cartridge_save_import(Cartridge *cart, size_t got, uint64_t now) {
     if (!cart || !cart->save_size || got == 0) return false;
     if (got < cart->ram_size) {
-        fprintf(stderr, "Save menor que a RAM do cartucho (%zu < %zu): ignorado\n", got, cart->ram_size);
+        GB_LOG( "Save menor que a RAM do cartucho (%zu < %zu): ignorado\n", got, cart->ram_size);
         memset(cart->save, 0, cart->save_size);
         return false;
     }
