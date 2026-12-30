@@ -1,5 +1,7 @@
 #include "timer.h"
 #include "apu.h"
+#include "emu.h"
+#include "gbprof.h"
 
 // Contador de sistema de 16 bits: sobe 4 por ciclo-M (1 por ciclo-T).
 // DIV é só o byte alto dele. O TIMA sobe quando o bit escolhido pelo TAC
@@ -9,6 +11,7 @@ static struct {
     uint16_t counter;
     uint8_t  tima, tma, tac;
     uint8_t  state;          // 0 = normal, 1 = ciclo A (TIMA=0, recarga pendente), 2 = ciclo B
+    uint32_t last;           // instante (em ciclos-M, relogio de emu_clock) ate onde o timer ja foi executado
 } t;
 
 enum { ST_NORMAL = 0, ST_A = 1, ST_B = 2 };
@@ -34,9 +37,12 @@ void timer_init(Bus *bus) {
     t.tima = t.tma = 0;
     t.tac = 0;
     t.state = ST_NORMAL;
+    t.last = emu_clock();
 }
 
-void timer_tick(void) {
+// Um ciclo-M exato, o mesmo corpo do antigo timer_tick. t.last = ciclos ja completos, que e
+// o instante que a APU precisa ter alcancado antes do evento do sequenciador.
+static void step1(void) {
     // 1) resolve a recarga pendente do ciclo anterior
     if (t.state == ST_A) {
         t.tima = t.tma;
@@ -50,10 +56,52 @@ void timer_tick(void) {
     bool apu_before = (t.counter >> 12) & 1;
     t.counter += 4;
     if (before && !signal_now()) inc_tima();
-    if (apu_before && !((t.counter >> 12) & 1)) apu_div_tick();   // 512 Hz: relógio do sequenciador da APU
+    if (apu_before && !((t.counter >> 12) & 1)) apu_div_tick(t.last);   // 512 Hz: relógio do sequenciador da APU
+    t.last++;
+}
+
+// Ciclos-M ate o contador de 16 bits cruzar o proximo multiplo de period (potencia de 2).
+// O contador sobe 4 por ciclo e e sempre multiplo de 4, entao a divisao e exata. Cruzar um
+// multiplo de 2^(b+1) e exatamente o bit b cair de 1 para 0 (o vai-um sai do bit b).
+static uint32_t cycles_to_cross(uint32_t period) {
+    return (period - (t.counter & (period - 1))) >> 2;
+}
+
+// TIMA: periodo do bit observado pelo TAC, em unidades do contador: 2^(bit+1).
+static const uint16_t tac_period[4] = {1024, 16, 64, 256};
+
+// Executa n ciclos-M. No estado normal nada acontece entre dois eventos (borda do bit do
+// TAC, borda do bit 12 do DIV), entao soma-se 4*e ao contador de uma vez e trata-se so o
+// evento do ultimo ciclo do trecho, na mesma ordem do step1: TIMA primeiro, depois a APU.
+// Nos estados A/B (recarga do TIMA) usa-se o passo exato, no maximo 2 ciclos seguidos.
+static void timer_run(uint32_t n) {
+    while (n) {
+        if (t.state != ST_NORMAL) { step1(); n--; continue; }
+
+        uint32_t e_apu = cycles_to_cross(8192);
+        uint32_t e_tim = (t.tac & 4) ? cycles_to_cross(tac_period[t.tac & 3]) : 0xFFFFFFFFu;
+        uint32_t e = e_apu < e_tim ? e_apu : e_tim;
+
+        if (n < e) {                       // nenhum evento neste trecho
+            t.counter = (uint16_t)(t.counter + 4 * n);
+            t.last += n;
+            return;
+        }
+        t.counter = (uint16_t)(t.counter + 4 * e);
+        if (e_tim == e) inc_tima();
+        if (e_apu == e) apu_div_tick(t.last + e - 1);   // APU precisa estar em "ciclos completos antes deste"
+        t.last += e;
+        n -= e;
+    }
+}
+
+void timer_sync(void) {
+    uint32_t n = emu_clock() - t.last;
+    if (n) PROF(0, timer_run(n));
 }
 
 uint8_t timer_read(uint16_t a) {
+    timer_sync();
     switch (a) {
     case 0xFF04: return (uint8_t)(t.counter >> 8);
     case 0xFF05: return t.tima;
@@ -63,10 +111,11 @@ uint8_t timer_read(uint16_t a) {
 }
 
 void timer_write(uint16_t a, uint8_t v) {
+    timer_sync();
     bool before = signal_now();
     switch (a) {
     case 0xFF04:                                // qualquer escrita zera o contador todo
-        if ((t.counter >> 12) & 1) apu_div_tick();   // zerar derruba o bit 12: gera o evento da APU
+        if ((t.counter >> 12) & 1) apu_div_tick(emu_clock());   // zerar derruba o bit 12: gera o evento da APU
         t.counter = 0;
         break;
     case 0xFF05:
@@ -83,4 +132,19 @@ void timer_write(uint16_t a, uint8_t v) {
         break;
     }
     if (before && !signal_now()) inc_tima();    // escrever em DIV/TAC pode gerar um "tick" extra
+}
+
+
+// Observadores de IF (leitura/escrita de FF0F) so precisam do timer em dia se o TIMA pode ter
+// estourado: so o estouro (e a recarga 1 ciclo depois) levanta o bit 2. Com o timer parado
+// (TAC bit 2 = 0) nada levanta o IF; no estado normal, o estouro mais proximo esta a
+// cycles_to_cross() ciclos. Antes disso nao ha o que sincronizar; o resto fica para depois.
+void timer_sync_irq(void) {
+    uint32_t n = emu_clock() - t.last;
+    if (!n) return;
+    if (t.state == ST_NORMAL) {
+        if (!(t.tac & 4)) return;
+        if (n < cycles_to_cross(tac_period[t.tac & 3])) return;
+    }
+    timer_sync();
 }

@@ -20,12 +20,15 @@ typedef struct {
     bool     halt;   
     bool     carry;        
     uint32_t sub;      
+    uint32_t last;          // emu_clock() ate onde o relogio ja foi contado
     uint8_t  latched[5]; 
     uint8_t  latch_prev;    
 } Rtc;
 
 typedef struct {
     const uint8_t *rom;   
+    const uint8_t *rom_lo;      // base da janela 0000-3FFF (ja com o banco escolhido)
+    const uint8_t *rom_hi;      // base da janela 4000-7FFF; recalculados em cartridge_write
     size_t rom_size;
     uint32_t rom_banks;  
     CartridgeHeader header;
@@ -53,13 +56,13 @@ typedef struct {
     Rtc      rtc;
 } Cartridge;
 
-bool cartridge_init(Cartridge *cart, const uint8_t *rom, size_t size);   
+bool cartridge_init(Cartridge *cart, const uint8_t *rom, size_t size);
 uint8_t cartridge_read(const Cartridge *cart, uint16_t address);
 void cartridge_free(Cartridge *cart);
 void cartridge_write(Cartridge *cart, uint16_t address, uint8_t value);
 uint8_t cartridge_ram_read(const Cartridge *cart, uint16_t address);            
 void cartridge_ram_write(Cartridge *cart, uint16_t address, uint8_t value);
-void cartridge_tick(Cartridge *cart);
+void cartridge_sync(Cartridge *cart);     // poe o RTC em dia com emu_clock()
 bool cartridge_save_import(Cartridge *cart, size_t got, uint64_t now); 
 size_t cartridge_save_export(Cartridge *cart, uint64_t now); 
 

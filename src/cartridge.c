@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "../include/cartridge.h"
+#include "emu.h"
 
 #define M_CYCLES_PER_SEC 1048576u   
 #define RTC_SAVE_BYTES   48u      
@@ -47,6 +48,8 @@ static const CartType cart_types[] = {
     {0x1E, MBC_5,    true,  true,  false},   // MBC5 + vibração + RAM + bateria
 };
 
+static void map_banks(Cartridge *cart);
+
 bool cartridge_init(Cartridge *cart, const uint8_t *rom, size_t size) {
     if (!cart || !rom) return false;
     if (size < 0x8000 || (size % 0x4000) != 0) return false;
@@ -70,6 +73,7 @@ bool cartridge_init(Cartridge *cart, const uint8_t *rom, size_t size) {
     cart->has_rtc = ct->rtc;
     cart->bank1 = 1;
     cart->rom_bank = 1;
+    map_banks(cart);
 
     // Tamanho da RAM (código 0x0149)
     static const uint32_t ram_kb[6] = {0, 2, 8, 32, 128, 64};
@@ -101,26 +105,30 @@ void cartridge_free(Cartridge *cart) {
 // ---------------------------------------------------------------------------
 // Leitura da ROM: 0000-7FFF
 // ---------------------------------------------------------------------------
-uint8_t cartridge_read(const Cartridge *cart, uint16_t address) {
-    if (!cart||!cart->rom) return 0xFF;
-    if (address >= 0x8000) return 0xFF;
-
-    uint32_t bank;
+// Poe em rom_lo / rom_hi o endereco do 1o byte de cada janela da ROM. E o que o MBC faz com
+// os fios de endereco A14-A18 da ROM: o banco escolhido vira o bit alto do endereco. So
+// muda quando o jogo escreve em 0000-7FFF, entao o calculo sai do caminho de leitura.
+static void map_banks(Cartridge *cart) {
+    uint32_t lo = 0, hi = 1;
     switch (cart->mbc) {
     case MBC_1:
-        if (address < 0x4000)                              // janela 0000-3FFF
-            bank = cart->mode ? ((uint32_t)cart->bank2 << 5) : 0;
-        else                                               // janela 4000-7FFF
-            bank = ((uint32_t)cart->bank2 << 5) | cart->bank1;
+        lo = cart->mode ? ((uint32_t)cart->bank2 << 5) : 0;
+        hi = ((uint32_t)cart->bank2 << 5) | cart->bank1;
         break;
     case MBC_2: case MBC_3: case MBC_5:
-        bank = address < 0x4000 ? 0 : cart->rom_bank;      // 0000-3FFF é sempre o banco 0
+        lo = 0; hi = cart->rom_bank;
         break;
-    default:
-        return cart->rom[address];                         // sem MBC: ROM direta
+    default: break;                                        // sem MBC: bancos 0 e 1 fixos
     }
-    bank &= cart->rom_banks - 1;                           // ROMs menores "dão a volta"
-    return cart->rom[(size_t)bank * 0x4000 + (address & 0x3FFF)];
+    lo &= cart->rom_banks - 1;                             // ROMs menores "dao a volta"
+    hi &= cart->rom_banks - 1;
+    cart->rom_lo = cart->rom + (size_t)lo * 0x4000;
+    cart->rom_hi = cart->rom + (size_t)hi * 0x4000;
+}
+
+uint8_t cartridge_read(const Cartridge *cart, uint16_t address) {
+    if (!cart || !cart->rom || address >= 0x8000) return 0xFF;
+    return address < 0x4000 ? cart->rom_lo[address] : cart->rom_hi[address - 0x4000];
 }
 
 static void rtc_second(Rtc *r) {
@@ -141,12 +149,15 @@ static void rtc_second(Rtc *r) {
     }
 }
 
-void cartridge_tick(Cartridge *cart) {
-    if (!cart->has_rtc || cart->rtc.halt) return;
-    if (++cart->rtc.sub >= M_CYCLES_PER_SEC) {
-        cart->rtc.sub = 0;
-        rtc_second(&cart->rtc);
-    }
+// RTC do MBC3: 1 segundo a cada 2^20 ciclos-M. Em vez de contar 1 por ciclo, soma os ciclos
+// que passaram desde o ultimo sync. Parado (halt), o tempo nao conta: so last anda.
+void cartridge_sync(Cartridge *cart) {
+    uint32_t n = emu_clock() - cart->rtc.last;
+    cart->rtc.last += n;
+    if (!cart->has_rtc || cart->rtc.halt || !n) return;
+    uint64_t sub = (uint64_t)cart->rtc.sub + n;
+    for (; sub >= M_CYCLES_PER_SEC; sub -= M_CYCLES_PER_SEC) rtc_second(&cart->rtc);
+    cart->rtc.sub = (uint32_t)sub;
 }
 
 static void rtc_pack(const Rtc *r, uint8_t out[5]) {
@@ -174,7 +185,7 @@ static void rtc_write(Rtc *r, uint8_t reg, uint8_t v) {
     }
 }
 
-void cartridge_write(Cartridge *cart, uint16_t address, uint8_t value) {
+static void write_regs(Cartridge *cart, uint16_t address, uint8_t value) {
     if(!cart||!cart->rom||cart->mbc==MBC_NONE) return;
 
     if (cart->mbc == MBC_2) {                              // 0000-3FFF: o bit 8 do ENDEREÇO escolhe o registrador
@@ -198,7 +209,8 @@ void cartridge_write(Cartridge *cart, uint16_t address, uint8_t value) {
     case MBC_1:
         switch (address >> 13) {                           // 1..3 = os blocos de 8 KB restantes
         case 1: cart->bank1 = value & 0x1F;
-                if (cart->bank1 == 0) cart->bank1 = 1; break;
+                if (cart->bank1 == 0) cart->bank1 = 1;
+                break;
         case 2: cart->bank2 = value & 0x03; break;
         case 3: cart->mode  = value & 0x01; break;
         }
@@ -212,7 +224,7 @@ void cartridge_write(Cartridge *cart, uint16_t address, uint8_t value) {
         } else if (address < 0x6000) {                     // 4000-5FFF: banco de RAM (0-7) ou relógio (08-0C)
             cart->ram_sel = value & 0x0F;
         } else {                                           // 6000-7FFF: "latch" = escrever 0 e depois 1
-            if (cart->has_rtc && cart->rtc.latch_prev == 0 && value == 1) rtc_latch(&cart->rtc);
+            if (cart->has_rtc && cart->rtc.latch_prev == 0 && value == 1) { cartridge_sync(cart); rtc_latch(&cart->rtc); }
             cart->rtc.latch_prev = value;
         }
         break;
@@ -225,6 +237,12 @@ void cartridge_write(Cartridge *cart, uint16_t address, uint8_t value) {
 
     default: break;
     }
+}
+
+void cartridge_write(Cartridge *cart, uint16_t address, uint8_t value) {
+    if (!cart || !cart->rom) return;
+    write_regs(cart, address, value);
+    if (cart->mbc != MBC_NONE) map_banks(cart);                                       // o banco pode ter mudado
 }
 
 static size_t ram_index(const Cartridge *cart, uint16_t address) {
@@ -242,7 +260,7 @@ uint8_t cartridge_ram_read(const Cartridge *cart, uint16_t address) {
     }
     if (!cart->ram_enable) return 0xFF;
     if (cart->mbc == MBC_3 && cart->ram_sel >= 0x08) {     // relógio
-        if (cart->has_rtc && cart->ram_sel <= 0x0C) return cart->rtc.latched[cart->ram_sel - 8];
+        if (cart->has_rtc && cart->ram_sel <= 0x0C) return cart->rtc.latched[cart->ram_sel - 8];   // latched: o valor ja foi congelado no latch
         return 0xFF;
     }
     if (!cart->ram) return 0xFF;
@@ -261,7 +279,7 @@ void cartridge_ram_write(Cartridge *cart, uint16_t address, uint8_t value) {
     }
     if (!cart->ram_enable) return;
     if (cart->mbc == MBC_3 && cart->ram_sel >= 0x08) {
-        if (cart->has_rtc && cart->ram_sel <= 0x0C) rtc_write(&cart->rtc, cart->ram_sel, value);
+        if (cart->has_rtc && cart->ram_sel <= 0x0C) { cartridge_sync(cart); rtc_write(&cart->rtc, cart->ram_sel, value); }
         return;
     }
     if (!cart->ram) return;
@@ -289,6 +307,7 @@ static void rtc_advance(Rtc *r, uint64_t secs) {
 
 size_t cartridge_save_export(Cartridge *cart, uint64_t now) {
     if (!cart || !cart->save_size) return 0;
+    cartridge_sync(cart);
     if (cart->has_rtc) {
         uint8_t *p = cart->save + cart->ram_size, cur[5];
         rtc_pack(&cart->rtc, cur);
@@ -318,6 +337,7 @@ bool cartridge_save_import(Cartridge *cart, size_t got, uint64_t now) {
         r->halt = dh & 0x40;          r->carry = dh & 0x80;
         for (int i = 0; i < 5; i++) r->latched[i] = (uint8_t)get32(p + 20 + 4 * i);
         r->sub = 0;
+        r->last = emu_clock();
         uint64_t saved = got >= cart->ram_size + 48 ? get64(p + 40) : get32(p + 40);
         if (now > saved && saved != 0) rtc_advance(r, now - saved);  
     }

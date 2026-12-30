@@ -15,12 +15,14 @@ void lcd_init(void) {
 }
 
 uint8_t lcd_read(uint16_t address) {
+    ppu_sync();                         // LY e STAT mudam com o tempo
     uint8_t v = ((uint8_t *)&lcd)[address - 0xFF40];
     if (address == 0xFF41) v |= 0x80;   
     return v;
 }
 
 void lcd_write(uint16_t address, uint8_t value) {
+    ppu_sync();                         // as linhas anteriores usam os registradores antigos
     switch (address) {
     case 0xFF40: {
         bool was_on = lcd.lcdc & 0x80;

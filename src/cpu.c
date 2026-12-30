@@ -3,6 +3,9 @@
 #include "gblog.h"
 #include <string.h>
 #include "emu.h"
+#include "timer.h"
+#include "ppu.h"
+#include "gbprof.h"
 
 static cpu_context ctx = {0};
 
@@ -26,8 +29,16 @@ void cpu_init(Bus *bus) {
     instructions_init();
 }
 static bool cpu_service_interrupt(void) {
-    uint8_t ie = bus_read(ctx.bus, 0xFFFF);
-    uint8_t if_reg = bus_read(ctx.bus, 0xFF0F);
+    // IE (FFFF) e IF (FF0F) lidos direto da struct do barramento: sao dois registradores de 1
+    // byte sem efeito colateral na leitura, e esta checagem roda ANTES DE CADA INSTRUCAO
+    // (~7600x por quadro no Tetris, metade de todos os bus_read). O IF tem que estar em dia:
+    // o timer (TIMA estourou) e a PPU (VBlank, STAT) o levantam, entao sincroniza os dois
+    // como o bus_read(FF0F) faria. Os bits 5-7 do IF leem 1 no barramento, mas o "& 0x1F"
+    // abaixo os descarta, entao o valor usado e o mesmo.
+    timer_sync_irq();
+    ppu_sync_irq();
+    uint8_t ie = ctx.bus->ie;
+    uint8_t if_reg = ctx.bus->if_reg;
 
     uint8_t pending = ie & if_reg & 0x1F;
 
@@ -75,7 +86,9 @@ bool cpu_step(void) {
         return true;
     }
 
-    if (cpu_service_interrupt()) {
+    bool irq;
+    PROF(13, irq = cpu_service_interrupt());
+    if (irq) {
         return true;
     }
 
@@ -86,18 +99,23 @@ bool cpu_step(void) {
 
     uint16_t pc = ctx.regs.pc;
 
-    if (!cpu_fetch_instruction(&ctx)) {
+    bool fi;
+    PROF(10, fi = cpu_fetch_instruction(&ctx));
+    if (!fi) {
         GB_LOG(
                 "Unknown opcode: %02X at %04X\n",
                 ctx.current_opcode, pc);
         return false;
     }
 
-    if (!cpu_fetch_data(&ctx)) {
+    bool fd, ex;
+    PROF(11, fd = cpu_fetch_data(&ctx));
+    if (!fd) {
         return false;
     }
 
-    if (!cpu_execute(&ctx)) {
+    PROF(12, ex = cpu_execute(&ctx));
+    if (!ex) {
         return false;
     }
 

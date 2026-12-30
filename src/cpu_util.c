@@ -1,33 +1,21 @@
 #include "cpu_internal.h"
 #include "emu.h"
+// Layout de cpu_registers: a f b c d e h l, bytes seguidos (sem preenchimento: so uint8_t),
+// depois pc e sp. reg_type comeca em RT_NONE = 0, entao RT_A..RT_L = 1..8 e o campo e reg-1.
+// Os pares de 16 bits sao o byte alto seguido do baixo: BC = (b,c), DE = (d,e), HL = (h,l)
+// e AF = (a,f). Cada par e um offset na mesma area, em vez de um case por registrador.
+static const uint8_t pair_hi[4] = {0, 2, 4, 6};                        // AF BC DE HL
+
 uint16_t cpu_read_reg(const cpu_context *cpu, reg_type reg) {
-    switch (reg) {
-        case RT_A: return cpu->regs.a;
-        case RT_F: return cpu->regs.f;
-        case RT_B: return cpu->regs.b;
-        case RT_C: return cpu->regs.c;
-        case RT_D: return cpu->regs.d;
-        case RT_E: return cpu->regs.e;
-        case RT_H: return cpu->regs.h;
-        case RT_L: return cpu->regs.l;
-
-        case RT_AF:
-            return (cpu->regs.a << 8) | cpu->regs.f;
-
-        case RT_BC:
-            return (cpu->regs.b << 8) | cpu->regs.c;
-
-        case RT_DE:
-            return (cpu->regs.d << 8) | cpu->regs.e;
-
-        case RT_HL:
-            return (cpu->regs.h << 8) | cpu->regs.l;
-
-        case RT_SP: return cpu->regs.sp;
-        case RT_PC: return cpu->regs.pc;
-
-        default: return 0;
+    const uint8_t *r = (const uint8_t *)&cpu->regs;
+    if (reg >= RT_A && reg <= RT_L) return r[reg - RT_A];
+    if (reg >= RT_AF && reg <= RT_HL) {
+        const uint8_t *p = r + pair_hi[reg - RT_AF];
+        return (uint16_t)((p[0] << 8) | p[1]);
     }
+    if (reg == RT_SP) return cpu->regs.sp;
+    if (reg == RT_PC) return cpu->regs.pc;
+    return 0;
 }
 
 void cpu_write_reg(cpu_context *cpu, reg_type reg, uint16_t value) {
