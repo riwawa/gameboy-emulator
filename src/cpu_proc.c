@@ -75,27 +75,13 @@ static bool proc_ld(cpu_context *cpu) {
     }
 
     // 4. Atualização de HL para HL+ e HL-.
-    switch (inst->mode) {
-        case AM_R_HLI:
-        case AM_HLI_R:
-            cpu_write_reg(cpu, RT_HL,
-                (uint16_t)(cpu_read_reg(cpu, RT_HL) + 1));
-            break;
-
-        case AM_R_HLD:
-        case AM_HLD_R:
-            cpu_write_reg(cpu, RT_HL,
-                (uint16_t)(cpu_read_reg(cpu, RT_HL) - 1));
-            break;
-
-        default:
-            break;
-    }
-
-    // 5. LD SP,HL possui um ciclo interno adicional.
-    if (inst->mode == AM_R_R &&
-        inst->reg_1 == RT_SP &&
-        inst->reg_2 == RT_HL) {
+    if (__builtin_expect(inst->mode >= AM_R_HLI && inst->mode <= AM_HLD_R, 0)) {
+        uint16_t hl = (uint16_t)(((uint16_t)cpu->regs.h << 8) | cpu->regs.l);
+        hl += (inst->mode == AM_R_HLI || inst->mode == AM_HLI_R) ? 1 : -1;
+        cpu->regs.h = (uint8_t)(hl >> 8);
+        cpu->regs.l = (uint8_t)hl;
+    } else if (__builtin_expect(inst->mode == AM_R_R && inst->reg_1 == RT_SP && inst->reg_2 == RT_HL, 0)) {
+        // 5. LD SP,HL possui um ciclo interno adicional.
         emu_cycles(1);
     }
 
