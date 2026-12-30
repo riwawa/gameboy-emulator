@@ -36,7 +36,6 @@ static bool cpu_service_interrupt(void) {
     // como o bus_read(FF0F) faria. Os bits 5-7 do IF leem 1 no barramento, mas o "& 0x1F"
     // abaixo os descarta, entao o valor usado e o mesmo.
     timer_sync_irq();
-    ppu_sync_irq();
     uint8_t ie = ctx.bus->ie;
     uint8_t if_reg = ctx.bus->if_reg;
 
