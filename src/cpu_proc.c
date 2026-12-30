@@ -4,36 +4,10 @@
 
 // executar operações
 
-static void cpu_set_flags(cpu_context *cpu, int8_t z, int8_t n, int8_t h, int8_t c) {
-    if (z != -1) {
-        if (z)
-            cpu->regs.f |= 0x80;
-        else
-            cpu->regs.f &= (uint8_t)~0x80;
-    }
-
-    if (n != -1) {
-        if (n)
-            cpu->regs.f |= 0x40;
-        else
-            cpu->regs.f &= (uint8_t)~0x40;
-    }
-
-    if (h != -1) {
-        if (h)
-            cpu->regs.f |= 0x20;
-        else
-            cpu->regs.f &= (uint8_t)~0x20;
-    }
-
-    if (c != -1) {
-        if (c)
-            cpu->regs.f |= 0x10;
-        else
-            cpu->regs.f &= (uint8_t)~0x10;
-    }
-
-    cpu->regs.f &= 0xF0;
+static inline void cpu_set_flags(cpu_context *cpu, int8_t z, int8_t n, int8_t h, int8_t c) {
+    uint8_t keep = (uint8_t)(((z < 0) << 7) | ((n < 0) << 6) | ((h < 0) << 5) | ((c < 0) << 4));
+    uint8_t set  = (uint8_t)(((z > 0) << 7) | ((n > 0) << 6) | ((h > 0) << 5) | ((c > 0) << 4));
+    cpu->regs.f = (cpu->regs.f & keep) | set;
 }
 static void goto_addr(cpu_context *cpu, uint16_t addr) {
     cpu->regs.pc = addr;
