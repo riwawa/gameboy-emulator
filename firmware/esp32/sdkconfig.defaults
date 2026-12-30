@@ -1,0 +1,21 @@
+# Valores que o projeto exige. O IDF aplica este arquivo quando o sdkconfig NAO existe
+# (rm sdkconfig && idf.py build). Quem muda no menuconfig muda so o sdkconfig; o que
+# precisa sobreviver a um "rm sdkconfig" tem que estar AQUI.
+
+# --- Compilador: -O2 e sem assert() nos .c do core (src/) e do IDF ---
+CONFIG_COMPILER_OPTIMIZATION_PERF=y
+CONFIG_COMPILER_OPTIMIZATION_ASSERTIONS_DISABLE=y
+
+# --- Bootloader: so erros. Com log INFO ele chegou a 0x7740 e estourou o limite de 0x7000 ---
+CONFIG_BOOTLOADER_LOG_LEVEL_ERROR=y
+
+# --- CPU e flash: ESP32-D0WD-V3, 240 MHz, flash QIO a 80 MHz, 4 MB ---
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# --- FreeRTOS: tick de 1 ms. main.c cede a CPU ao idle com vTaskDelay(1) uma vez por quadro
+# (senao o watchdog das tarefas idle reinicia a placa). Com HZ=100, vTaskDelay(1) dormia 10 ms
+# por quadro; com HZ=1000 dorme 1 ms. O watchdog continua ligado: e ele que acusa travamento.
+CONFIG_FREERTOS_HZ=1000

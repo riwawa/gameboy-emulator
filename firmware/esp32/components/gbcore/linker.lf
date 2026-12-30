@@ -1,0 +1,6 @@
+# Poe o codigo do core (src/*.c) na IRAM em vez de executar da flash via cache.
+# Medido: ver tabela de etapas. O core continua sem saber disso: e so o firmware que decide.
+[mapping:gbcore]
+archive: libgbcore.a
+entries:
+    * (noflash)
