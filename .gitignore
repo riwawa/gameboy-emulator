@@ -65,3 +65,6 @@ tests/roms/
 tests/Nintendo*/
 tests/gb-test-roms/
 tela.bmp
+
+firmware/esp32/sdkconfig
+firmware/esp32/sdkconfig.old
