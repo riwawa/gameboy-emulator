@@ -1,0 +1,482 @@
+== blargg_cpu_instrs
+   frames     4500  ciclos 79028393  instrucoes 30936606
+   fb_frames  9fc0e6f169a64ae8
+   fb_lines   53d9d44798da8644  (647856 linhas)
+   fb_last    623ac5af5a7fb638
+   audio      845e033d318ce93f  (3323700 amostras)
+   serial     cpu_instrs
+   
+   01:ok  02:ok  03:ok  04:ok  05:ok  06:ok  07:ok  08:ok  09:ok  10:ok  11:ok  
+   
+   Passed all tests
+   
+   regs       A=87 F=C0 B=0B C=00 D=70 E=00 H=D6 L=5C SP=D65E PC=06F1
+== blargg_instr_timing
+   frames     600  ciclos 10559996  instrucoes 3573975
+   fb_frames  11feffae18e68fc6
+   fb_lines   c902ae38770321c8  (86256 linhas)
+   fb_last    696e691680a5e84e
+   audio      4db1e61d31784fa3  (444122 amostras)
+   serial     instr_timing
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=D8 C=26 D=D8 E=26 H=CC L=00 SP=DFFF PC=C8B0
+== blargg_mem_timing
+   frames     900  ciclos 15826793  instrucoes 4599561
+   fb_frames  2738d25b7d132cf4
+   fb_lines   ed8d3a7ab9b26086  (129456 linhas)
+   fb_last    775ea4feb256bde5
+   audio      a2b5fdaba290eb53  (665628 amostras)
+   serial     mem_timing
+   
+   01:ok  02:ok  03:ok  
+   
+   Passed all tests
+   
+   regs       A=87 F=C0 B=03 C=00 D=70 E=00 H=D6 L=5C SP=D65E PC=06F1
+== blargg_01-special
+   frames     2000  ciclos 35138397  instrucoes 12180389
+   fb_frames  72af969997480f78
+   fb_lines   749b441798044aa8  (287856 linhas)
+   fb_last    360685735ae6f858
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     01-special
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=95 C=60 D=72 E=75 H=99 L=50 SP=DFFF PC=C7D2
+== blargg_02-interrupts
+   frames     2000  ciclos 35138398  instrucoes 11760517
+   fb_frames  996826dcff44d93b
+   fb_lines   8e54db4fbc298cb5  (287856 linhas)
+   fb_last    4b31d14bcaf51ada
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     02-interrupts
+   
+   
+   Passed
+   
+   regs       A=00 F=20 B=00 C=00 D=C7 E=BA H=DF L=FC SP=DFFF PC=C7F4
+== blargg_03-op sp,hl
+   frames     2000  ciclos 35138398  instrucoes 11986607
+   fb_frames  4d58a92b1a28e5df
+   fb_lines   bdb2b8b72e2be0ed  (287856 linhas)
+   fb_last    686d749f08b06e2f
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     03-op sp,hl
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=B4 C=F0 D=FF E=FF H=C6 L=13 SP=DFFF PC=CB44
+== blargg_04-op r,imm
+   frames     2000  ciclos 35138398  instrucoes 12044169
+   fb_frames  9fff3d5da308fb8e
+   fb_lines   e9f57ae32118ba26  (287856 linhas)
+   fb_last    aa80c5aefff3f38e
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     04-op r,imm
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=FF C=F0 D=DE E=F4 H=C6 L=2B SP=DFFF PC=CB35
+== blargg_05-op rp
+   frames     2000  ciclos 35138397  instrucoes 12194447
+   fb_frames  c95faa2b214ceed9
+   fb_lines   20d985e216560ce3  (287856 linhas)
+   fb_last    b607ef3477e41a35
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     05-op rp
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=B4 C=F0 D=FF E=FF H=C6 L=16 SP=DFFF PC=CB31
+== blargg_06-ld r,r
+   frames     2000  ciclos 35138396  instrucoes 11786175
+   fb_frames  51d91b584ec460ff
+   fb_lines   0b89395529d3f8f7  (287856 linhas)
+   fb_last    365918ae25f22eff
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     06-ld r,r
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=34 C=56 D=DE E=F4 H=C6 L=B8 SP=DFFF PC=CC5F
+== blargg_07-jr,jp,call,ret,rst
+   frames     2000  ciclos 35138396  instrucoes 11791187
+   fb_frames  8ea8c16911c86ca1
+   fb_lines   7f795e772f985057  (287856 linhas)
+   fb_last    ec7fed2c072acb5e
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     07-jr,jp,call,ret,rst
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=12 C=00 D=DE E=FB H=C6 L=52 SP=DFFF PC=CBB0
+== blargg_08-misc instrs
+   frames     2000  ciclos 35138396  instrucoes 11779978
+   fb_frames  10f8ce09025737d7
+   fb_lines   55444221468da607  (287856 linhas)
+   fb_last    c27a519d91365d41
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     08-misc instrs
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=56 C=91 D=57 E=9B H=C6 L=34 SP=DFFF PC=CB91
+== blargg_09-op r,r
+   frames     2000  ciclos 35138396  instrucoes 12968420
+   fb_frames  75335813ab4ba4e1
+   fb_lines   76e01e5eaeb76a4b  (287856 linhas)
+   fb_last    01910e940a156855
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     09-op r,r
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=FF C=F0 D=01 E=0F H=C7 L=8D SP=DFFF PC=CE67
+== blargg_10-bit ops
+   frames     2000  ciclos 35138396  instrucoes 13602965
+   fb_frames  aab2af64f4a04650
+   fb_lines   a1c8886e030f9292  (287856 linhas)
+   fb_last    03d041d88d6e35b8
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     10-bit ops
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=FF C=F0 D=01 E=02 H=C7 L=F3 SP=DFFF PC=CF58
+== blargg_11-op a,(hl)
+   frames     2000  ciclos 35138398  instrucoes 13025186
+   fb_frames  3cc109da89612a47
+   fb_lines   595f2a1ddee37fcb  (287856 linhas)
+   fb_last    f6df2037ba5ff291
+   audio      401f831ee7e3e343  (1477816 amostras)
+   serial     11-op a,(hl)
+   
+   
+   Passed
+   
+   regs       A=00 F=C0 B=40 C=F0 D=DE E=F5 H=C6 L=94 SP=DFFF PC=CC62
+== mooneye_div_write
+   frames     600  ciclos 10590173  instrucoes 3720847
+   fb_frames  d8a5c77c511bde44
+   fb_lines   39a5566414ff95d3  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4879
+== mooneye_rapid_toggle
+   frames     600  ciclos 10593697  instrucoes 3569508
+   fb_frames  e63d1e2ec3ce982a
+   fb_lines   560c1371d523f587  (85824 linhas)
+   fb_last    5e3ad6571e8285a3
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tim00
+   frames     600  ciclos 10593696  instrucoes 3569765
+   fb_frames  c649f8b928757983
+   fb_lines   f0b6d1c9e91ba596  (85824 linhas)
+   fb_last    8c918eeb66ec277c
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tim00_div_trigger
+   frames     600  ciclos 10593694  instrucoes 3569598
+   fb_frames  c649f8b928757983
+   fb_lines   f0b6d1c9e91ba596  (85824 linhas)
+   fb_last    8c918eeb66ec277c
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tim01
+   frames     600  ciclos 10593696  instrucoes 3569465
+   fb_frames  82ec7e5b5430edb3
+   fb_lines   e38cc4d1b1207319  (85824 linhas)
+   fb_last    3f2e9a0311c92397
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tim01_div_trigger
+   frames     600  ciclos 10593694  instrucoes 3569447
+   fb_frames  f95490a633f6fd63
+   fb_lines   ae5bed438744815d  (85824 linhas)
+   fb_last    255004d6bb6a30d3
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tim10
+   frames     600  ciclos 10593691  instrucoes 3569460
+   fb_frames  c649f8b928757983
+   fb_lines   f0b6d1c9e91ba596  (85824 linhas)
+   fb_last    8c918eeb66ec277c
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tim10_div_trigger
+   frames     600  ciclos 10593695  instrucoes 3569464
+   fb_frames  80ccff831743ffe3
+   fb_lines   23e867755adb31f6  (85824 linhas)
+   fb_last    1b6cef5a34a76bf6
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tim11
+   frames     600  ciclos 10593696  instrucoes 3569525
+   fb_frames  c649f8b928757983
+   fb_lines   f0b6d1c9e91ba596  (85824 linhas)
+   fb_last    8c918eeb66ec277c
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tim11_div_trigger
+   frames     600  ciclos 10593693  instrucoes 3569477
+   fb_frames  c649f8b928757983
+   fb_lines   f0b6d1c9e91ba596  (85824 linhas)
+   fb_last    8c918eeb66ec277c
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tima_reload
+   frames     600  ciclos 10594017  instrucoes 3569719
+   fb_frames  356b39bc0268792a
+   fb_lines   6dddeab8bf15b293  (85824 linhas)
+   fb_last    fcc1b3873b209395
+   audio      c985230d75e83d6b  (445552 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tima_write_reloading
+   frames     600  ciclos 10593861  instrucoes 3569575
+   fb_frames  90253c61306a5d15
+   fb_lines   52d6f3d26ae543bd  (85824 linhas)
+   fb_last    a83d38e34cbbed8b
+   audio      9556edcd40f7734b  (445546 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_tma_write_reloading
+   frames     600  ciclos 10593861  instrucoes 3569579
+   fb_frames  c735866eeb027715
+   fb_lines   b1ab3984c3fb77ad  (85824 linhas)
+   fb_last    71ac28746dc3956b
+   audio      9556edcd40f7734b  (445546 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_div_timing
+   frames     600  ciclos 10593775  instrucoes 3569605
+   fb_frames  a1a464b9d79f4a0c
+   fb_lines   5a42fbf6ad90d93b  (85824 linhas)
+   fb_last    09c157aa55de5523
+   audio      6f0c52250171488b  (445542 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_ei_sequence
+   frames     600  ciclos 10593699  instrucoes 3569447
+   fb_frames  e75efe540d23d3fa
+   fb_lines   8122285deb73be3e  (85824 linhas)
+   fb_last    52b55930c9c689b2
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_ei_timing
+   frames     600  ciclos 10593692  instrucoes 3569444
+   fb_frames  ce7aa5f7d815a9d7
+   fb_lines   da93211c8bb59fd0  (85824 linhas)
+   fb_last    8371367509ad762e
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_halt_ime0_ei
+   frames     600  ciclos 10590238  instrucoes 3578246
+   fb_frames  093250d3107f5cc3
+   fb_lines   f1a6185d9a5a6f6c  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      f494f6bbb3606acb  (445394 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4879
+== mooneye_halt_ime1_timing
+   frames     600  ciclos 10593618  instrucoes 3569461
+   fb_frames  c46852efd6d1de94
+   fb_lines   c2f6bf09715d81d7  (85824 linhas)
+   fb_last    8ffa85018bc9d1b3
+   audio      fe59bc7a3821926b  (445536 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_if_ie_registers
+   frames     600  ciclos 10593860  instrucoes 3569580
+   fb_frames  93eec168251173ba
+   fb_lines   9c669860cca7843d  (85824 linhas)
+   fb_last    2079ffabd4bf260b
+   audio      9556edcd40f7734b  (445546 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_intr_timing
+   frames     600  ciclos 10593695  instrucoes 3569511
+   fb_frames  108d5fdf5e21f263
+   fb_lines   9a215f853f05281e  (85824 linhas)
+   fb_last    bd0f1acdffc6df82
+   audio      1b4449259757a3fb  (445539 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4AB4
+== mooneye_bits_bank1
+   frames     600  ciclos 10590176  instrucoes 4064705
+   fb_frames  05ad7ba1072d6a43
+   fb_lines   80d23456f3a9002c  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4879
+== mooneye_bits_bank2
+   frames     600  ciclos 10590175  instrucoes 4064672
+   fb_frames  1adc01917a977a84
+   fb_lines   64ecd8487fa839f3  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4879
+== mooneye_bits_mode
+   frames     600  ciclos 10590180  instrucoes 4064966
+   fb_frames  05ad7ba1072d6a43
+   fb_lines   80d23456f3a9002c  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4879
+== mooneye_bits_ramg
+   frames     600  ciclos 10590175  instrucoes 4561984
+   fb_frames  b18424ee0c7d65a3
+   fb_lines   e96c3461c7b8a0dc  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4879
+== mooneye_multicart_rom_8Mb
+   frames     600  ciclos 10591587  instrucoes 3570341
+   fb_frames  b8b846531dd2e7cb
+   fb_lines   ccbeddaee71e89a7  (85824 linhas)
+   fb_last    85a94c3a64aecd1b
+   audio      fc5747788fc1314b  (445450 amostras)
+   serial     BBBBBB
+   regs       A=00 F=C0 B=42 C=42 D=42 E=42 H=42 L=42 SP=E000 PC=408A
+== mooneye_ram_256kb
+   frames     600  ciclos 10590180  instrucoes 3767110
+   fb_frames  0d44e176bf03ba04
+   fb_lines   37fa8ee0c18886b3  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4879
+== mooneye_ram_64kb
+   frames     600  ciclos 10590173  instrucoes 3766012
+   fb_frames  0d44e176bf03ba04
+   fb_lines   37fa8ee0c18886b3  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=4879
+== mooneye_rom_16Mb
+   frames     600  ciclos 10590180  instrucoes 3570541
+   fb_frames  a57d12d3cf9436a4
+   fb_lines   c135d98e6ff05103  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=487A
+== mooneye_rom_1Mb
+   frames     600  ciclos 10590180  instrucoes 3570541
+   fb_frames  a57d12d3cf9436a4
+   fb_lines   c135d98e6ff05103  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=487A
+== mooneye_rom_2Mb
+   frames     600  ciclos 10590180  instrucoes 3570541
+   fb_frames  a57d12d3cf9436a4
+   fb_lines   c135d98e6ff05103  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=487A
+== mooneye_rom_4Mb
+   frames     600  ciclos 10590180  instrucoes 3570541
+   fb_frames  a57d12d3cf9436a4
+   fb_lines   c135d98e6ff05103  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=487A
+== mooneye_rom_512kb
+   frames     600  ciclos 10590180  instrucoes 3570541
+   fb_frames  a57d12d3cf9436a4
+   fb_lines   c135d98e6ff05103  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=487A
+== mooneye_rom_8Mb
+   frames     600  ciclos 10590180  instrucoes 3570541
+   fb_frames  a57d12d3cf9436a4
+   fb_lines   c135d98e6ff05103  (85824 linhas)
+   fb_last    23b3a03bbeca39a4
+   audio      3876b47e71657a3b  (445391 amostras)
+   serial     "
+   regs       A=00 F=C0 B=03 C=05 D=08 E=0D H=15 L=22 SP=E000 PC=487A
+== dmg_acid2
+   frames     60  ciclos 1114707  instrucoes 1032876
+   fb_frames  c40f1b5d4f95214a
+   fb_lines   907071402716fa84  (8064 linhas)
+   fb_last    6124ed564f3b3ad8
+   audio      b4b1e1e712eca69b  (46881 amostras)
+   serial     (vazio)
+   regs       A=90 F=40 B=D4 C=00 D=93 E=80 H=02 L=CC SP=CFFF PC=021D
+== tetris
+   frames     1200  ciclos 21190666  instrucoes 9031039
+   fb_frames  5b4eb7de3522c244
+   fb_lines   a6cb178c3f857386  (171360 linhas)
+   fb_last    06cef5c5bae5d8b0
+   audio      d7558f18494cf210  (891216 amostras)
+   serial     (vazio)
+   regs       A=00 F=A0 B=00 C=00 D=1B E=CE H=FF L=A8 SP=CFFF PC=02F0
+== pokemon_blue
+   frames     1800  ciclos 31813787  instrucoes 20947975
+   fb_frames  1c9629b50a161ef4
+   fb_lines   d0fce97bbd427bda  (257472 linhas)
+   fb_last    55ad0ef2ac84b2ae
+   audio      5cf6dad1bb1f7e63  (1337993 amostras)
+   serial     (vazio)
+   regs       A=00 F=A0 B=00 C=00 D=00 E=00 H=C4 L=BB SP=DFDF PC=401C
+== mario_land
+   frames     1200  ciclos 21287910  instrucoes 19059531
+   fb_frames  b85feab4c172db4b
+   fb_lines   05e9f90f48a1d878  (170928 linhas)
+   fb_last    ebde3a1dda6c445b
+   audio      11ccd29b8b6a80ed  (895306 amostras)
+   serial     (vazio)
+   regs       A=00 F=A0 B=00 C=00 D=00 E=10 H=FF L=40 SP=CFFF PC=0297
+== dr_mario
+   frames     1200  ciclos 21176648  instrucoes 19754310
+   fb_frames  8fcaa9bebf80aba9
+   fb_lines   8272ba35f7648d1a  (171936 linhas)
+   fb_last    fee474b5d21d343c
+   audio      34ee025d0715c562  (890627 amostras)
+   serial     (vazio)
+   regs       A=00 F=A0 B=00 C=00 D=0E E=B4 H=FF L=E7 SP=CFFF PC=0359
+== zelda_links_awakening
+   frames     1500  ciclos 27859414  instrucoes 22241398
+   fb_frames  bcf76f363e966207
+   fb_lines   cc8afc204f67d1b9  (207360 linhas)
+   fb_last    a2add26f93d0473b
+   audio      6061d2035a528693  (1171684 amostras)
+   serial     (vazio)
+   regs       A=00 F=80 B=04 C=0F D=00 E=00 H=FF L=AA SP=DFFF PC=03CE
