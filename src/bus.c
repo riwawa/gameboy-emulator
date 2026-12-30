@@ -125,13 +125,3 @@ void BUS_WRITE_NAME(Bus *bus, uint16_t address, uint8_t value){
 uint8_t bus_read(Bus *bus, uint16_t a) { uint8_t v; PROF(8, v = bus_read_impl(bus, a)); return v; }
 void bus_write(Bus *bus, uint16_t a, uint8_t v) { PROF(9, bus_write_impl(bus, a, v)); }
 #endif
-uint16_t bus_read16(Bus *bus, uint16_t address) {
-    uint16_t lo = bus_read(bus, address);
-    uint16_t hi = bus_read(bus, (uint16_t)(address + 1));
-
-    return lo | (hi << 8);
-}
-void bus_write16(Bus *bus, uint16_t address, uint16_t value) {
-    bus_write(bus, address, value & 0xFF);
-    bus_write(bus, (uint16_t)(address + 1), (value >> 8) & 0xFF);
-}
