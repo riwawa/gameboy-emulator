@@ -126,10 +126,6 @@ static void map_banks(Cartridge *cart) {
     cart->rom_hi = cart->rom + (size_t)hi * 0x4000;
 }
 
-uint8_t cartridge_read(const Cartridge *cart, uint16_t address) {
-    if (!cart || !cart->rom || address >= 0x8000) return 0xFF;
-    return address < 0x4000 ? cart->rom_lo[address] : cart->rom_hi[address - 0x4000];
-}
 
 static void rtc_second(Rtc *r) {
     // Cada registrador é um contador de N bits. O "vai-um" só sai no valor certo

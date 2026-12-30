@@ -57,7 +57,9 @@ typedef struct {
 } Cartridge;
 
 bool cartridge_init(Cartridge *cart, const uint8_t *rom, size_t size);
-uint8_t cartridge_read(const Cartridge *cart, uint16_t address);
+static inline uint8_t cartridge_read(const Cartridge *cart, uint16_t address) {
+    return address < 0x4000 ? cart->rom_lo[address] : cart->rom_hi[address - 0x4000];
+}
 void cartridge_free(Cartridge *cart);
 void cartridge_write(Cartridge *cart, uint16_t address, uint8_t value);
 uint8_t cartridge_ram_read(const Cartridge *cart, uint16_t address);            
