@@ -53,8 +53,6 @@ static
 #define BUS_WRITE_NAME bus_write
 #endif
 uint8_t BUS_READ_NAME(Bus *bus, uint16_t address) {
-    if (!bus) return 0xFF;
-
     if (address < 0x8000) {
         return cartridge_read(bus->cart, address);
     }
@@ -84,7 +82,6 @@ uint8_t BUS_READ_NAME(Bus *bus, uint16_t address) {
 static
 #endif
 void BUS_WRITE_NAME(Bus *bus, uint16_t address, uint8_t value){
-    if (!bus) return;
     if (address<0x8000){
         //ROM DATA
         cartridge_write(bus->cart, address, value);
