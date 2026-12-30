@@ -74,12 +74,12 @@ bool emu_init(const uint8_t *rom, size_t size) {
 
 bool emu_run_frame(void) {
     uint32_t start = ppu_frames();
-    uint64_t limit = ctx.cycles + 2 * FRAME_CYCLES;
+    uint32_t start_cycles = (uint32_t)ctx.cycles;
 
-    while (ppu_frames() == start && ctx.cycles < limit) {
+    while (ppu_frames() == start && (uint32_t)ctx.cycles - start_cycles < 2 * FRAME_CYCLES) {
         bool ok;
         PROF(6, ok = cpu_step());
-        if (!ok) {
+        if (__builtin_expect(!ok, 0)) {
             ctx.running = false;
             return false;
         }
