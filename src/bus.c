@@ -59,15 +59,13 @@ uint8_t BUS_READ_NAME(Bus *bus, uint16_t address) {
     if (address >= 0xC000 && address <= 0xDFFF) {
         return bus->wram[address - 0xC000];
     }
-    if (address == 0xFFFF) {
-        return bus->ie;
-    }
     if (address >= 0xFF80 && address <= 0xFFFE) {
         return bus->hram[address - 0xFF80];
     }
+    if (address <= 0x9FFF) return bus->vram[address - 0x8000];
+    if (address <= 0xBFFF) return cartridge_ram_read(bus->cart, address);
+    if (address == 0xFFFF) return bus->ie;
     if (address == 0xFF0F) { timer_sync_irq(); ppu_sync_irq(); return bus->if_reg | 0xE0; }
-    if (address >= 0x8000 && address <= 0x9FFF) return bus->vram[address - 0x8000];
-    if (address >= 0xA000 && address <= 0xBFFF) return cartridge_ram_read(bus->cart, address);
     if (address >= 0xE000 && address <= 0xFDFF) return bus->wram[address - 0xE000]; // echo
     if (address >= 0xFE00 && address <= 0xFE9F) return bus->oam[address - 0xFE00];
     if (address == 0xFF00) return joypad_read();
@@ -105,12 +103,12 @@ void BUS_WRITE_NAME(Bus *bus, uint16_t address, uint8_t value){
         bus->if_reg = value & 0x1F;
         return;
     }
-    if (address >= 0x8000 && address <= 0x9FFF) {
+    if (address <= 0x9FFF) {
         ppu_sync();
         bus->vram[address - 0x8000] = value;
         return;
     }
-    if (address >= 0xA000 && address <= 0xBFFF) { cartridge_ram_write(bus->cart, address, value); return; }
+    if (address <= 0xBFFF) { cartridge_ram_write(bus->cart, address, value); return; }
     if (address >= 0xE000 && address <= 0xFDFF) { bus->wram[address - 0xE000] = value; return; }
     if (address >= 0xFE00 && address <= 0xFE9F) { ppu_sync(); bus->oam[address - 0xFE00] = value; return; }
     if (address == 0xFF00) { joypad_write(value); return; }
