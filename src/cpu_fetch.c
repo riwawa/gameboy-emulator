@@ -8,7 +8,7 @@
 bool cpu_fetch_instruction(cpu_context *cpu) {
     cpu->current_opcode = bus_read(cpu->bus, cpu->regs.pc);
 
-    if (cpu->halt_bug) {
+    if (__builtin_expect(cpu->halt_bug, 0)) {
         cpu->halt_bug = false;
     } else {
         cpu->regs.pc++;
@@ -23,10 +23,6 @@ bool cpu_fetch_data(cpu_context *cpu) {
     cpu->fetched_data = 0;
     cpu->mem_dest = 0;
     cpu->dest_is_mem = false;
-
-    if (!cpu->current_instruction) {
-        return false;
-    }
 
     switch (cpu->current_instruction->mode) {
 

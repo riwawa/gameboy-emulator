@@ -727,9 +727,6 @@ static bool proc_stop(cpu_context *cpu) {
     return true;
 }
 bool cpu_execute(cpu_context *cpu) {
-    if (!cpu || !cpu->current_instruction) {
-        return false;
-    }
     switch (cpu->current_instruction->type) {
         case IN_CB:
             return proc_cb(cpu);

@@ -81,13 +81,13 @@ static bool cpu_service_interrupt(void) {
     return false;
 }
 bool cpu_step(void) {
-    if (ctx.stopped) {
+    if (__builtin_expect(ctx.stopped, 0)) {
         return true;
     }
 
     bool irq;
     PROF(13, irq = cpu_service_interrupt());
-    if (irq) {
+    if (__builtin_expect(irq, 0)) {
         return true;
     }
 
@@ -100,7 +100,7 @@ bool cpu_step(void) {
 
     bool fi;
     PROF(10, fi = cpu_fetch_instruction(&ctx));
-    if (!fi) {
+    if (__builtin_expect(!fi, 0)) {
         GB_LOG(
                 "Unknown opcode: %02X at %04X\n",
                 ctx.current_opcode, pc);
@@ -109,17 +109,17 @@ bool cpu_step(void) {
 
     bool fd, ex;
     PROF(11, fd = cpu_fetch_data(&ctx));
-    if (!fd) {
+    if (__builtin_expect(!fd, 0)) {
         return false;
     }
 
     PROF(12, ex = cpu_execute(&ctx));
-    if (!ex) {
+    if (__builtin_expect(!ex, 0)) {
         return false;
     }
 
     // Atualiza o atraso de EI após executar a instrução.
-    if (ctx.ime_enable_delay > 0) {
+    if (__builtin_expect(ctx.ime_enable_delay > 0, 0)) {
         ctx.ime_enable_delay--;
 
         if (ctx.ime_enable_delay == 0) {
